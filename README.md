@@ -1,92 +1,92 @@
-# 小吃摊
+# snackandstall
 
-小吃摊的点评网页，主体是一张可以拖动和缩放的地图。访客在地图上找摊位、看评分、写评价；管理员在后台画地图、给摊主分配摊位，发布以后访客才看得到。
+A review site for snack stalls, built around a map you can drag and zoom, where visitors find stalls, compare scores and write reviews, while an admin draws the map, assigns the stalls to vendors, and publishes it when it is ready.
 
-![访客打开网页看到的地图和摊位列表](docs/map.png)
+![The map and the list of stalls, as a visitor first sees them](docs/map.png)
 
-截图里的摊主、价格和评价都是示例。
+The interface is in Chinese, and the vendors, prices and reviews in these screenshots are made up.
 
-## 访客看到的
+## For visitors
 
-- 遮阳棚放下来的摊位正在营业。拖动时间刻度，可以看其他时间有哪些摊位开着。
-- 可以按名字、菜品或摊位号搜索，按种类筛选，按评分、人均或离校门的远近排序。
-- 写评价时拖动刻度打分，不需要注册。
+- A rolled-out awning means the stall is open, and dragging the time scale shows what is open at any other hour
+- Search by name, dish or stall number, filter by kind, and sort by score, price per person or distance from the gate
+- Drag along a scale to set the score when writing a review, no account needed
 
-![打开一个摊位，地图移过去并把它圈出来](docs/stall.png)
+![A stall's page, with the map moved to the stall and a ring drawn around it](docs/stall.png)
 
-![手机上的四个画面：打开网页、拉起列表、摊位详情、深色模式](docs/phone.png)
+![Four phone screens, showing the first view, the list pulled up, a stall's page, and dark mode](docs/phone.png)
 
-## 后台
+## For the admin
 
-画地图：按住拖动，一次排出一整排摊位，编号自动接着往下排。还可以画道路、区域、文字和设施，也可以把平面图或卫星图的截图垫在下面照着描。
+Hold and drag to lay out a whole row of stalls, numbered as they go, then add roads, areas, labels and facilities, or put a floor plan or a satellite screenshot underneath and trace over it.
 
-![后台：按住拖动，排出一排摊位](docs/draw.png)
+![The map editor, with a row of stalls being dragged out](docs/draw.png)
 
-分配摊位：把摊主从名单拖到摊位上。把一个摊位拖到另一个上，两家对调。
+Drag a vendor from the list onto a stall to assign it, or drag one stall onto another to swap the two vendors.
 
-![后台：把摊主拖到摊位上](docs/assign.png)
+![The map editor, with a vendor being dragged onto an empty stall](docs/assign.png)
 
-## 在电脑上打开
+## Run it locally
 
-需要 Node.js，在 26 版上测试过。
+You need Node.js, and version 26 is the one it was tested on.
 
-1. 安装：
+1. Install the packages
 
    ```bash
    npm install
    ```
 
-2. 建一个存密码的文件，再把里面的 `ADMIN_PASSWORD` 改成自己的密码。这个文件不会进 git。
+2. Create the file that holds the password, which git ignores, and change `ADMIN_PASSWORD` in it to your own
 
    ```bash
    cp -n .dev.vars.example .dev.vars
    ```
 
-3. 启动：
+3. Start the server
 
    ```bash
    npm run dev
    ```
 
-然后打开 <http://127.0.0.1:4180>。后台在 <http://127.0.0.1:4180/admin>，用刚才的密码登录。地图一开始是空的，可以自己画，也可以先放入示例。
+The site is at <http://127.0.0.1:4180>, the back office is at <http://127.0.0.1:4180/admin> and takes that password, and the map starts out empty, so either draw your own or load the sample first.
 
-## 示例数据
+## Sample data
 
-示例里的摊主、价格和评价都是编的，网页上标着“示例”。评价只有分数、花费和菜品，没有文字。
+The vendors, prices and reviews in the sample are all made up and marked as samples on the page, and the reviews have a score, an amount spent and some dishes, but no written text.
 
-放入示例（要先运行 `npm run dev`）：
+Load it while `npm run dev` is running
 
 ```bash
 npm run sample
 ```
 
-清除示例：在后台的“设置”里点“清除示例数据”，或者运行：
+Clear it from the settings page in the back office, or with this command
 
 ```bash
 npm run sample -- --clear
 ```
 
-## 数据怎么存
+## How the data works
 
-- 地图分草稿和已发布两份。后台的修改会自动存进草稿，按“发布”后替换访客看到的那一份。
-- 摊主站在哪个摊位，记在地图里，所以会和地图一起发布。
-- 同一个浏览器对同一个摊主只能有一条评价，可以修改或删除。
-- 营业时间一律按北京时间计算，可以过午夜，例如 17:00–01:00。
-- 摊主的联系方式和备注只有后台能看到。
+- The map has a draft and a published copy, edits are saved to the draft automatically, and publishing replaces the copy visitors see
+- Which vendor has which stall is stored in the map, so it is published together with the map
+- Each browser can leave one review per vendor, and can edit or delete it later
+- Opening hours always follow Beijing time, and can run past midnight, such as 17:00–01:00
+- A vendor's contact details and notes are only visible in the back office
 
-## 文件夹
+## Folders
 
-| 位置 | 内容 |
+| Path | Contents |
 | --- | --- |
-| `src/public` | 访客看到的网页 |
-| `src/admin` | 后台，其中 `editor` 是地图编辑器 |
-| `src/map` | 地图的绘制、镜头和手势 |
-| `src/shared` | 网页和服务器共用的部分：地图格式、种类和颜色、营业时间、示例 |
-| `src/styles` | 设计系统的颜色、字号、控件和动效 |
-| `worker` | 服务器接口（Cloudflare Worker） |
-| `migrations` | 数据库的表 |
+| `src/public` | The pages visitors see |
+| `src/admin` | The back office, with the map editor in `editor` |
+| `src/map` | Map drawing, camera and gestures |
+| `src/shared` | The map format, kinds and colours, opening hours and sample, shared by the pages and the server |
+| `src/styles` | The design system's colours, type sizes, controls and motion |
+| `worker` | The API, running as a Cloudflare Worker |
+| `migrations` | The database tables |
 
-## 检查
+## Tests
 
 ```bash
 npm test
@@ -96,37 +96,35 @@ npm test
 npm run build
 ```
 
-`tests/api.e2e.ts` 会从头到尾试一遍接口，并且**清空它连接的数据库**，所以它不肯在平时用的 4180 端口上运行。要用它，先另开一份：
+`tests/api.e2e.ts` runs through the whole API and **empties the database it connects to**, so it refuses to run on port 4180, where your everyday copy lives, and needs a second copy started first
 
 ```bash
 export PORT=4190 STATE_DIR=/tmp/snackandstall-test && npx wrangler d1 migrations apply DB --local --persist-to "$STATE_DIR" && npx vite
 ```
 
-再在另一个终端里运行：
+Then run it in another terminal
 
 ```bash
 PORT=4190 node --test tests/api.e2e.ts
 ```
 
-## 上线
+## Deploy
 
-需要一个 Cloudflare 账号。下面三步只做一次。
+You need a Cloudflare account, and these three steps are only done once.
 
-1. 登录：
+1. Sign in
 
    ```bash
    npx wrangler login
    ```
 
-2. 建数据库：
+2. Create the database, then copy the ID it prints into `database_id` in `wrangler.jsonc` and `id` in `cloudflare.config.ts`, the same one in both
 
    ```bash
    npx wrangler d1 create snackandstall
    ```
 
-   把得到的编号填进 `wrangler.jsonc` 的 `database_id` 和 `cloudflare.config.ts` 的 `id`，两处要一样。
-
-3. 上传，再设后台密码。设密码之前，后台登录不了，也没有别人能进：
+3. Upload the site, then set the back office password, because nobody can sign in until it is set
 
    ```bash
    npm run deploy
@@ -136,4 +134,4 @@ PORT=4190 node --test tests/api.e2e.ts
    npx wrangler secret put ADMIN_PASSWORD
    ```
 
-以后每次更新只需要运行 `npm run deploy`。
+After that, every update only takes `npm run deploy`.
