@@ -5,9 +5,10 @@ import { api } from '../lib/api.ts';
 import type { AdminVendor } from '../shared/api.ts';
 import { KINDS, kindOf } from '../shared/kinds.ts';
 import { hoursText } from '../shared/time.ts';
+import { KindMark } from '../components/KindMark.tsx';
 import { Roll } from '../components/RollText.tsx';
 import { readTable, table, type Line } from './fields.ts';
-import { KindTile, useSlow, useWords } from './parts.tsx';
+import { useSlow, useWords } from './parts.tsx';
 
 /** As many as the Worker takes at once. */
 const MOST = 300;
@@ -125,10 +126,10 @@ export function BulkAdd({ names, onAdded, onClose }: { names: ReadonlySet<string
                     <h2 className="group-heading tabular">
                         <Roll text={`${read.length} 行可以添加`} />
                     </h2>
-                    <ul className="settings-section mt-1" style={{ '--divider-inset': '2.5rem' } as CSSProperties}>
+                    <ul className="settings-section mt-1" style={{ '--divider-inset': '2.15rem' } as CSSProperties}>
                         {read.map(l => (
                             <li key={l.n} className="flex items-center gap-3 py-2">
-                                <KindTile kind={l.vendor.kind} small />
+                                <KindMark kind={l.vendor.kind} size={28} />
                                 <span className="min-w-0 flex-1">
                                     <span className="block truncate text-sm">{l.vendor.name}</span>
                                     {(l.unread || names.has(l.vendor.name)) && (

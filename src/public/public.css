@@ -228,7 +228,7 @@
 }
 
 .stalls {
-    --divider-inset: 3.25rem;
+    --divider-inset: 3rem;
     position: relative;
     isolation: isolate;
 }
@@ -236,7 +236,7 @@
     z-index: 1;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 1rem;
     min-height: 4rem;
     padding-block: 0.625rem;
     border-radius: var(--radius-md);
@@ -253,20 +253,6 @@
 /* Its ring stays inside it: the next row lies over its edge. */
 .stall-row:focus-visible {
     outline-offset: -2px;
-}
-.kind-mark {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-md);
-    color: var(--c);
-    background: color-mix(in oklab, var(--c) 14%, var(--surface));
-    transition:
-        color var(--duration-slow) var(--ease-standard),
-        background-color var(--duration-slow) var(--ease-standard);
 }
 .stall-name {
     display: block;
@@ -304,7 +290,6 @@
 }
 .stall-row[data-shut] .kind-mark {
     color: var(--text-disabled);
-    background: var(--surface-muted);
 }
 
 /* ── rails ───────────────────────────────────────────────────────────────── */

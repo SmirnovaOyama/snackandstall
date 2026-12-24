@@ -96,15 +96,6 @@
 
 /* ── shared pieces ───────────────────────────────────────────────────────── */
 
-.admin-tile {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    color: var(--c);
-    /* oklab, not oklch: --surface is written with a hue of 0, and going round
-       the hues from there turns a green tint pink. */
-    background: color-mix(in oklab, var(--c) 14%, var(--surface));
-}
 .admin-waiting {
     animation: fade-in var(--duration-slow) linear 250ms both;
 }

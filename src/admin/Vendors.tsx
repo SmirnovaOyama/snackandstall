@@ -2,6 +2,7 @@
 // table of them, and changing one all unfold in place.
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ChevronDown } from '../components/icons';
+import { KindMark } from '../components/KindMark.tsx';
 import { SearchField } from '../components/SearchField.tsx';
 import Tick from '../components/Tick.tsx';
 import { Roll } from '../components/RollText.tsx';
@@ -13,7 +14,7 @@ import { byCode, stallByVendor, type Stall } from '../shared/map.ts';
 import { daysText, hoursText } from '../shared/time.ts';
 import { BulkAdd } from './BulkAdd.tsx';
 import { forms, table } from './fields.ts';
-import { bring, Failed, Head, KindTile, rowBleed, useLoad, Waiting } from './parts.tsx';
+import { bring, Failed, Head, rowBleed, useLoad, Waiting } from './parts.tsx';
 import { VendorForm } from './VendorForm.tsx';
 
 const load = async () => {
@@ -60,7 +61,7 @@ const Row = memo(function Row({
                 <button
                     ref={head}
                     type="button"
-                    className={`${rowBleed} row-wash flex items-center gap-3 py-3 text-start`}
+                    className={`${rowBleed} row-wash flex items-center gap-4 py-3 text-start`}
                     style={fresh ? { backgroundColor: 'var(--accent-subtle)' } : undefined}
                     aria-expanded={open}
                     aria-controls={panel}
@@ -69,7 +70,7 @@ const Row = memo(function Row({
                         bring(head.current, open ? 0 : 420);
                     }}
                 >
-                    <KindTile kind={v.kind} />
+                    <KindMark kind={v.kind} />
                     <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5 text-sm font-medium">
                             <span className="truncate">{v.name}</span>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from 'react';
+import { KindMark } from '../components/KindMark.tsx';
 import { Roll } from '../components/RollText.tsx';
 import { listKeys, SearchField } from '../components/SearchField.tsx';
 import Segmented from '../components/Segmented.tsx';
@@ -7,7 +8,6 @@ import { KINDS, type KindId } from '../shared/kinds.ts';
 import { clock, type Hours, type Moment } from '../shared/time.ts';
 import { about, nextOpen, points, yuan } from './format.ts';
 import { scrollGlide } from './hand.ts';
-import { KindMark } from './KindMark.tsx';
 import { Kinds } from './Kinds.tsx';
 import { Pane } from './Pane.tsx';
 import { TimeRail } from './TimeRail.tsx';

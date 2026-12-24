@@ -1,10 +1,8 @@
-// What the admin's pages share: loading and being refused, the kind's tile, and
-// moving the page on the spring.
+// What the admin's pages share: loading and being refused, and moving the page on
+// the spring.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
-import { StreetIcon } from '../components/icons/StreetIcon.tsx';
 import { Refused } from '../lib/api.ts';
 import { reducedMotion, springTo } from '../lib/spring.ts';
-import { kindOf, type KindId } from '../shared/kinds.ts';
 
 /** A row that can be pressed: its hover fill bleeds 12px into the gutter on each side. */
 export const rowBleed = 'row-bleed rounded-[var(--radius-md)] hover:bg-[var(--surface-hover)]';
@@ -67,8 +65,8 @@ export const Failed = ({ words, again }: { words: string; again: () => void }) =
 export const Waiting = ({ rows = 8 }: { rows?: number }) => (
     <div className="admin-waiting settings-section" role="status" aria-label="正在载入" style={{ '--divider-inset': '3rem' } as CSSProperties}>
         {Array.from({ length: rows }, (_, i) => (
-            <div key={i} className="flex items-center gap-3 py-3.5">
-                <span className="size-9 shrink-0 rounded-[var(--radius-sm)] bg-[var(--surface-muted)]" />
+            <div key={i} className="flex items-center gap-4 py-3.5">
+                <span className="size-8 shrink-0 rounded-full bg-[var(--surface-muted)]" />
                 <span className="flex flex-col gap-2">
                     <span className="h-3.5 rounded-full bg-[var(--surface-muted)]" style={{ width: `${5 + ((i * 7) % 4)}rem` }} />
                     <span className="h-3 w-40 rounded-full bg-[var(--surface-muted)]" />
@@ -90,16 +88,6 @@ export function useSlow(busy: boolean, ms = 300): boolean {
 }
 
 // ── drawing ──────────────────────────────────────────────────────────────
-
-/** A kind's glyph in its colour, on a tint of it. */
-export function KindTile({ kind, small }: { kind: KindId; small?: boolean }) {
-    const k = kindOf(kind);
-    return (
-        <span className={`admin-tile ${small ? 'size-7 rounded-[var(--radius-xs)]' : 'size-9 rounded-[var(--radius-sm)]'}`} style={{ '--c': k.color } as CSSProperties}>
-            <StreetIcon name={kind} size={small ? 18 : 22} />
-        </span>
-    );
-}
 
 /** A page of the admin: its title, a line under it, what can be done at the right, then the rest. */
 export const Head = ({ title, children, actions, at }: { title: string; children?: ReactNode; actions?: ReactNode; at?: Ref<HTMLElement> }) => (

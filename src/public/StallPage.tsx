@@ -1,11 +1,11 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { ChevronLeft } from '../components/icons';
+import { KindMark } from '../components/KindMark.tsx';
 import { Odometer } from '../components/Odometer.tsx';
 import { Roll } from '../components/RollText.tsx';
 import type { Tally } from '../shared/api.ts';
 import { clock, daysText, hoursText, openAt, type Moment } from '../shared/time.ts';
 import { about, yuan } from './format.ts';
-import { KindMark } from './KindMark.tsx';
 import { Pane } from './Pane.tsx';
 import { Reviews } from './Reviews.tsx';
 import type { Place } from './useStreet.ts';

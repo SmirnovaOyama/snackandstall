@@ -1,12 +1,13 @@
 // The list to assign from: who has no stall yet, then who has one and which.
 import { useContext, useEffect, useRef } from 'react';
+import { KindMark } from '../../components/KindMark.tsx';
 import { Roll } from '../../components/RollText.tsx';
 import { SearchField } from '../../components/SearchField.tsx';
 import { go } from '../../lib/router.ts';
 import type { AdminVendor } from '../../shared/api.ts';
 import type { Stall } from '../../shared/map.ts';
 import type { Desk, Size } from './desk.ts';
-import { Fold, FoldList, Ghost, Island, KindTile } from './parts.tsx';
+import { Fold, FoldList, Ghost, Island } from './parts.tsx';
 import { pressRow, wasDragged } from './rowdrag.ts';
 import { Many } from './Tools.tsx';
 import { useWatched } from './watch.ts';
@@ -39,7 +40,7 @@ function VendorRow({ desk, vendor, stall }: { desk: Desk; vendor: AdminVendor; s
                     };
                 }}
             >
-                <KindTile kind={vendor.kind} />
+                <KindMark kind={vendor.kind} size={28} />
                 <span className="truncate">{vendor.name}</span>
             </span>
             {stall && (

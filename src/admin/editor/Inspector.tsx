@@ -1,6 +1,7 @@
 // What's chosen, and what can be done with it.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, Trash } from '../../components/icons';
+import { KindMark } from '../../components/KindMark.tsx';
 import { Roll } from '../../components/RollText.tsx';
 import { currentInputMode } from '../../lib/inputMode.ts';
 import { kindOf } from '../../shared/kinds.ts';
@@ -8,7 +9,7 @@ import { codeOf, isStall, MARK_NAMES, type Area, type Item, type Mark, type Road
 import { hoursText } from '../../shared/time.ts';
 import type { Desk, Size } from './desk.ts';
 import { boxAround } from './grips.ts';
-import { Chips, Fold, GlyphButton, GlyphChoice, Island, KindTile, NumberField, TextField } from './parts.tsx';
+import { Chips, Fold, GlyphButton, GlyphChoice, Island, NumberField, TextField } from './parts.tsx';
 import { numbered, offered, rowGap, runsBack, runsDown, spaced, taken } from './rows.ts';
 import { cm, degrees, pick, put, restack, sameCodes, spin } from './shape.ts';
 import { away } from './snap.ts';
@@ -75,7 +76,7 @@ function OneStall({ desk, stall }: { desk: Desk; stall: Stall }) {
                 <div className="mt-2 flex min-h-7 items-center gap-2.5 text-sm">
                     {vendor ? (
                         <>
-                            <KindTile kind={vendor.kind} />
+                            <KindMark kind={vendor.kind} size={28} />
                             <span className="truncate">{vendor.name}</span>
                         </>
                     ) : (
@@ -232,7 +233,7 @@ function OneAssigned({ desk, stall }: { desk: Desk; stall: Stall }) {
             {vendor ? (
                 <>
                     <div className="flex items-center gap-2.5">
-                        <KindTile kind={vendor.kind} />
+                        <KindMark kind={vendor.kind} size={28} />
                         <div className="min-w-0">
                             <div className="truncate text-sm font-medium">{vendor.name}</div>
                             <div className="tabular text-xs text-[var(--text-muted)]">

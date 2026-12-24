@@ -1,11 +1,10 @@
 // What the islands are made of: the island itself, its fields, and rows that
 // fold away.
-import { createContext, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { createContext, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { StreetIcon } from '../../components/icons/StreetIcon.tsx';
 import type { StreetGlyph } from '../../components/icons/street.ts';
 import { Roll } from '../../components/RollText.tsx';
 import { reducedMotion, useKept } from '../../lib/spring.ts';
-import { kindOf, type KindId } from '../../shared/kinds.ts';
 import { metres } from './words.ts';
 
 /** Floats over the map. Closed, it fades out with what was last in it. */
@@ -30,14 +29,6 @@ export function Fold({ open, children }: { open: boolean; children: ReactNode })
         <div className="disclosure" data-open={open} inert={!open}>
             <div className="disclosure-inner">{kept && (open ? children : last.current)}</div>
         </div>
-    );
-}
-
-export function KindTile({ kind }: { kind: KindId }) {
-    return (
-        <span className="ed-tile" style={{ '--c': kindOf(kind).color } as CSSProperties}>
-            <StreetIcon name={kind} size={18} />
-        </span>
     );
 }
 

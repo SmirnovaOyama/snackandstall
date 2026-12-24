@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Expand, Minus, Plus } from '../../components/icons';
+import { KindMark } from '../../components/KindMark.tsx';
 import { Roll } from '../../components/RollText.tsx';
 import Segmented from '../../components/Segmented.tsx';
 import { useElementSize } from '../../hooks/useElementSize.ts';
@@ -10,7 +11,7 @@ import { SignedIn } from '../parts.tsx';
 import { theDesk, type Desk, type Mode, type Size } from './desk.ts';
 import './editor.css';
 import { Inspector } from './Inspector.tsx';
-import { GlyphButton, Island, KindTile } from './parts.tsx';
+import { GlyphButton, Island } from './parts.tsx';
 import { Status } from './Status.tsx';
 import { Tools } from './Tools.tsx';
 import { Vendors } from './Vendors.tsx';
@@ -52,7 +53,7 @@ function Carried({ desk }: { desk: Desk }) {
             return (
                 vendor && (
                     <div key={chip.key} ref={el => flights.show(chip, el)} className="ed-chip" data-phase={chip.phase} aria-hidden="true">
-                        <KindTile kind={vendor.kind} />
+                        <KindMark kind={vendor.kind} size={28} />
                         <span>{vendor.name}</span>
                     </div>
                 )
