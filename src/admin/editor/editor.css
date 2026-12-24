@@ -1,0 +1,576 @@
+/* The editor: islands floating over the map. */
+
+.ed {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--bg-subtle);
+    container-type: inline-size;
+}
+.ed-map {
+    position: absolute;
+    inset: 0;
+}
+/* Here the keys are tools, used along with the mouse: only Tab draws the ring round the map. */
+.ed-map:not([data-tabbed]) canvas:focus-visible {
+    outline: none;
+}
+/* What concerns only a hand on a mouse, or only a finger. */
+:root[data-input='touch'] .ed-for-mouse,
+:root:not([data-input='touch']) .ed-for-touch {
+    display: none;
+}
+
+/* ── islands ─────────────────────────────────────────────────────────────── */
+
+.ed-island {
+    position: absolute;
+    background: var(--surface);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-xl);
+    transition: opacity 160ms linear;
+}
+@starting-style {
+    .ed-island {
+        opacity: 0;
+    }
+}
+.ed-island[data-open='false'] {
+    opacity: 0;
+    pointer-events: none;
+}
+.ed-modes {
+    top: 12px;
+    left: 50%;
+    translate: -50% 0;
+    padding: 9px 10px;
+}
+/* The draft's island and the inspector share a column: what unfolds in the first pushes the second down. */
+.ed-side {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    bottom: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 20rem;
+    pointer-events: none;
+}
+.ed-side > .ed-island {
+    position: relative;
+    pointer-events: auto;
+}
+.ed-side > .ed-island[data-open='false'] {
+    pointer-events: none;
+}
+.ed-status {
+    flex-shrink: 0;
+    padding: 7px 10px 7px 8px;
+}
+.ed-ask {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem 0.5rem 0.375rem;
+}
+.ed-ask .field-hint {
+    margin-top: -0.375rem;
+}
+.ed-inspector {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.625rem 1.25rem 1.25rem;
+    scrollbar-width: none;
+}
+.ed-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-top: 0.5rem;
+}
+.ed-panel .field-hint {
+    margin-top: 0;
+}
+.ed-zoom {
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    padding: 5px 6px;
+}
+.ed-middle {
+    position: absolute;
+    inset: var(--t) var(--r) var(--b) var(--l);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-align: center;
+    pointer-events: none;
+}
+.ed-middle button {
+    pointer-events: auto;
+}
+
+/* ── the tools ───────────────────────────────────────────────────────────── */
+
+.ed-tools {
+    top: 12px;
+    left: 12px;
+    width: 13.5rem;
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+}
+.ed-tool {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    height: 2.5rem;
+    padding-inline: 0.625rem 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    text-align: start;
+    color: var(--text);
+    border-radius: var(--radius-lg);
+}
+:where(:root:not([data-input='touch'])) .ed-tool:hover {
+    background-color: var(--surface-hover);
+}
+.ed-tool[aria-pressed='true'] {
+    color: var(--accent-ink);
+    background-color: var(--accent-subtle);
+}
+.ed-tool:focus-visible {
+    outline-offset: -2px;
+}
+.ed-tool kbd {
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+.ed-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem 1rem;
+}
+.ed-options .field-hint {
+    margin-top: 0;
+}
+.ed-rule {
+    height: var(--hairline);
+    margin: 0.5rem 0.75rem;
+    background: var(--border);
+}
+@media (any-pointer: coarse) {
+    .ed-tool {
+        height: 2.75rem;
+    }
+}
+/* Along the foot of a narrow map. */
+.ed-strip {
+    anchor-name: --ed-strip;
+    top: auto;
+    left: 50%;
+    bottom: 12px;
+    width: 27rem;
+    max-width: calc(100% - 24px);
+    max-height: 60%;
+    padding: 6px;
+    translate: -50% 0;
+}
+.ed-strip-row {
+    display: flex;
+}
+.ed-strip .ed-for-touch,
+.ed[data-size='narrow'] .ed-vendors .ed-for-touch {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.ed-strip-row > button,
+.ed-choice > button {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-width: 0;
+    min-height: 3.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    white-space: nowrap;
+    color: var(--text-muted);
+    border-radius: var(--radius-lg);
+}
+.ed-choice {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-inline: -0.375rem;
+}
+.ed-choice > button {
+    border-radius: var(--radius-md);
+}
+:where(:root:not([data-input='touch'])) :is(.ed-strip-row, .ed-choice) > button:hover {
+    color: var(--text);
+    background-color: var(--surface-hover);
+}
+:is(.ed-strip-row, .ed-choice) > button[aria-pressed='true'] {
+    color: var(--accent-ink);
+    background-color: var(--accent-subtle);
+}
+:is(.ed-strip-row, .ed-choice) > button:focus-visible {
+    outline-offset: -2px;
+}
+
+/* ── pieces ──────────────────────────────────────────────────────────────── */
+
+.ed-glyph {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--text-muted);
+    border-radius: var(--radius-full);
+}
+:where(:root:not([data-input='touch'])) .ed-glyph:hover:not(:disabled) {
+    color: var(--text);
+    background-color: var(--surface-hover);
+}
+.ed-glyph:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+@media (any-pointer: coarse) {
+    .ed-zoom .ed-glyph {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+}
+.ed-tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--radius-xs);
+    color: var(--c);
+    background: color-mix(in oklab, var(--c) 14%, var(--surface));
+}
+.ed-fold-button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 2.75rem;
+    font-size: 0.9375rem;
+    text-align: start;
+}
+.ed-more {
+    border-top: var(--hairline) solid var(--border);
+    margin-bottom: -0.75rem;
+}
+
+/* Fields in an island stand closer together than on a page. */
+.ed .input-base {
+    min-height: 2.25rem;
+    padding-block: 0.3125rem 0.4375rem;
+}
+.ed-line {
+    position: relative;
+}
+/* At rest the figure is drawn over the field, where it can roll; the field keeps the same words for whoever reads them. */
+.ed-line input:not([data-typing]) {
+    color: transparent;
+}
+.ed-figure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding-block: 0.3125rem 0.4375rem;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    pointer-events: none;
+}
+.ed-line .ed-unit {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding-block: 0.4375rem;
+    font-size: 0.8125rem;
+    line-height: 1.375rem;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+.ed-line input {
+    padding-inline-end: 1.125rem;
+}
+@media screen and (max-width: 768px) {
+    .ed-figure {
+        font-size: 16px;
+    }
+}
+@media (any-pointer: coarse) {
+    .ed .input-base {
+        min-height: 2.75rem;
+        padding-block: 0.625rem 0.5rem;
+    }
+    .ed-figure {
+        padding-block: 0.625rem 0.5rem;
+    }
+    .ed-line .ed-unit {
+        padding-block: 0.6875rem;
+    }
+}
+.ed-range {
+    display: block;
+    width: 100%;
+    height: 1.75rem;
+    margin: 0;
+    appearance: none;
+    cursor: pointer;
+    background:
+        linear-gradient(var(--text), var(--text)) 0 50% / var(--at) 1.5px no-repeat,
+        linear-gradient(var(--border-strong), var(--border-strong)) 0 50% / 100% 1px no-repeat;
+}
+.ed-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid var(--text);
+    border-radius: 50%;
+    background: var(--surface);
+}
+.ed-range::-moz-range-thumb {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    border: 1.5px solid var(--text);
+    border-radius: 50%;
+    background: var(--surface);
+}
+
+/* ── the vendors ─────────────────────────────────────────────────────────── */
+
+.ed-vendors {
+    top: 12px;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    width: 17.5rem;
+    overflow: hidden;
+    transition:
+        opacity 160ms linear,
+        border-color var(--duration-base) var(--ease-standard);
+}
+.ed-vendors[data-takes] {
+    border-color: var(--accent);
+}
+.ed-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 8px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+.ed-vendor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    height: 2.75rem;
+    padding-inline: 0.5rem 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    text-align: start;
+    border-radius: var(--radius-md);
+    cursor: grab;
+    /* Up and down scrolls the list; sideways takes someone out of it. */
+    touch-action: pan-y;
+}
+:where(:root:not([data-input='touch'])) .ed-vendor:hover {
+    background-color: var(--surface-hover);
+}
+.ed-vendor[aria-pressed='true'] {
+    color: var(--accent-ink);
+    background-color: var(--accent-subtle);
+}
+.ed-vendor:focus-visible {
+    outline-offset: -2px;
+}
+.ed-lead {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+}
+.ed-vendor[data-away] .ed-lead {
+    opacity: 0.22;
+}
+
+/* Rows that come and go (FoldList). */
+.ed-row {
+    display: grid;
+    grid-template-rows: 1fr;
+}
+.ed-row[data-came] {
+    animation: ed-unfold var(--duration-spring) var(--ease-spring);
+}
+.ed-row[data-gone] {
+    grid-template-rows: 0fr;
+    animation: ed-fold var(--duration-spring) var(--ease-spring);
+}
+@keyframes ed-unfold {
+    from {
+        grid-template-rows: 0fr;
+    }
+}
+@keyframes ed-fold {
+    from {
+        grid-template-rows: 1fr;
+    }
+}
+
+/* ── in the hand ─────────────────────────────────────────────────────────── */
+
+/* Someone being carried: what's in their row, lifted off it. The one thing here with a shadow. */
+.ed-chip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    white-space: nowrap;
+    pointer-events: none;
+    isolation: isolate;
+    will-change: transform;
+}
+.ed[data-carrying],
+.ed[data-carrying] * {
+    cursor: grabbing !important;
+}
+.ed-chip::before {
+    content: '';
+    position: absolute;
+    inset: -0.375rem -0.875rem -0.375rem -0.375rem;
+    z-index: -1;
+    border: var(--hairline) solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    transition:
+        opacity 160ms linear,
+        box-shadow 160ms linear;
+}
+@starting-style {
+    .ed-chip::before {
+        opacity: 0;
+    }
+}
+.ed-chip[data-phase='landing']::before {
+    box-shadow: none;
+}
+.ed-chip[data-phase='home']::before {
+    opacity: 0;
+}
+.ed-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    background: var(--surface);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-full);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms linear;
+}
+.ed-label[data-on='true'] {
+    opacity: 1;
+}
+
+/* ── less room ───────────────────────────────────────────────────────────── */
+
+.ed:not([data-size='wide']) .ed-modes {
+    left: 12px;
+    translate: none;
+}
+.ed:not([data-size='wide']) .ed-side {
+    display: contents;
+}
+.ed:not([data-size='wide']) .ed-side > .ed-island {
+    position: absolute;
+    right: 12px;
+    width: 20rem;
+}
+.ed:not([data-size='wide']) .ed-status {
+    top: 12px;
+}
+/* It stands on the tools, however far they have unfolded. */
+.ed:not([data-size='wide']) .ed-inspector {
+    bottom: 92px;
+    bottom: calc(anchor(--ed-strip top, 0px) + 12px);
+    max-height: 46%;
+}
+/* The tools keep to the left: on most tablets the two fit side by side. */
+.ed[data-size='middle'] .ed-strip {
+    left: 12px;
+    translate: none;
+}
+@container (min-width: 790px) {
+    .ed[data-size='middle'] .ed-inspector {
+        bottom: 12px;
+        max-height: 60%;
+    }
+}
+.ed[data-size='middle'] .ed-vendors {
+    top: 76px;
+    width: 16rem;
+}
+.ed[data-size='middle'][data-mode='assign'] .ed-inspector {
+    bottom: 80px;
+}
+.ed[data-size='middle'][data-mode='draw'] .ed-zoom,
+.ed[data-size='narrow'] .ed-zoom {
+    display: none;
+}
+.ed[data-size='narrow'] .ed-side > .ed-island {
+    left: 12px;
+    width: auto;
+}
+.ed[data-size='narrow'] .ed-modes {
+    top: 72px;
+    left: 50%;
+    translate: -50% 0;
+}
+.ed[data-size='narrow'] .ed-inspector {
+    max-height: 40%;
+}
+.ed[data-size='narrow'] .ed-vendors {
+    top: auto;
+    right: 12px;
+    width: auto;
+    height: 42%;
+}
+/* There it takes the list's place. */
+.ed[data-size='narrow'][data-mode='assign'] .ed-inspector {
+    bottom: 12px;
+    max-height: 42%;
+}

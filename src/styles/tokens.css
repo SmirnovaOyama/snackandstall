@@ -1,0 +1,113 @@
+/* The design system's tokens: colour, type, space and shape, the ink its fields
+   and focus are drawn with, and the durations and curves motion.css is built from. */
+
+:root {
+    --bg: oklch(100% 0 0);
+    --bg-subtle: oklch(98.7% 0.002 89);
+    --surface: oklch(100% 0 0);
+    --surface-muted: oklch(97.3% 0.004 90);
+    --surface-hover: oklch(94.5% 0.004 88);
+    --surface-pressed: oklch(91% 0.007 89);
+    --text: oklch(20.5% 0.006 90);
+    --text-muted: oklch(51.7% 0.013 90);
+    --text-disabled: oklch(72% 0.01 88);
+    --border: oklch(91% 0.007 89);
+    --border-strong: oklch(60% 0.012 89);
+    --accent: oklch(55.5% 0.118 38);
+    --accent-hover: oklch(49% 0.105 37);
+    --on-accent: oklch(100% 0 0);
+    --accent-ink: oklch(55.5% 0.118 38);
+    --accent-subtle: oklch(97.5% 0.012 45);
+    --accent-subtle-hover: oklch(94.5% 0.028 44);
+    --on-accent-subtle: oklch(49% 0.105 37);
+    --focus-ring: oklch(20.5% 0.006 90);
+    --status-positive: oklch(52% 0.11 162);
+    --status-info: oklch(52% 0.17 255);
+    --warning: oklch(53% 0.13 55);
+    --danger: oklch(53% 0.19 27);
+    --danger-fill: oklch(55% 0.2 27);
+    --danger-fill-hover: oklch(49% 0.18 27);
+    --on-danger: oklch(100% 0 0);
+
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-2xl: 32px;
+    --radius-full: 9999px;
+    --page-column: 42rem;
+    --opacity-asleep: 0.45;
+    --shadow-md: 0 2px 4px rgba(24, 23, 20, 0.04), 0 8px 24px rgba(24, 23, 20, 0.08);
+    /* Latin is SF Pro. --font-cjk is set for Chinese in index.css. */
+    --font-cjk: "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo";
+    --font-sans:
+        -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, var(--font-cjk), "Segoe UI",
+        Helvetica, Arial, sans-serif;
+    --font-display:
+        "SF Pro Display", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, var(--font-cjk), "Segoe UI",
+        Helvetica, Arial, sans-serif;
+    --text-reading-sm-size: 40px;
+
+    /* Motion (motion.css). Durations, shortest first: a press, a colour, a
+       change of state, something unfolding, a pen stroke, a long sweep. */
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-ink: cubic-bezier(0.55, 0.05, 0.25, 1);
+    /* A critically damped spring (lib/spring.ts) as a curve: no overshoot. */
+    --ease-spring: linear(0, 0.045 4.2%, 0.145 8.3%, 0.265 12.5%, 0.386 16.7%, 0.497 20.8%, 0.595 25%, 0.677 29.2%, 0.746 33.3%, 0.801 37.5%, 0.846 41.7%, 0.881 45.8%, 0.909 50%, 0.93 54.2%, 0.947 58.3%, 0.96 62.5%, 0.97 66.7%, 0.977 70.8%, 0.983 75%, 0.987 79.2%, 0.99 83.3%, 0.993 87.5%, 0.995 91.7%, 0.996 95.8%, 1);
+    /* How long a move on --ease-spring takes: most of the way in the first
+       third, then settling the rest without overshoot. */
+    --duration-spring: 560ms;
+    --duration-instant: 90ms;
+    --duration-quick: 150ms;
+    --duration-base: 220ms;
+    --duration-slow: 320ms;
+    --duration-ink: 560ms;
+    --duration-sweep: 900ms;
+
+    /* Ink: the straight rule under every field and the slightly heavier
+       stroke that draws over it on focus. The stroke
+       sits in the left half of an image twice the field's width, and is
+       drawn by sliding that image into place (motion.css): resizing an SVG
+       background every frame made the line blink as it was redrawn. Spelled
+       out per theme because an image can't read var(). */
+    --ink-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.5H320' fill='none' stroke='%238c8981' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --ink-run: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.25H320' fill='none' stroke='%231a1916' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    /* The same two lines as plain colours, for a field the browser has filled
+       in, where it takes background images away (index.css). */
+    --ink-rule-color: #8c8981;
+    --ink-run-color: #1a1916;
+}
+
+.dark {
+    --bg: oklch(20.5% 0.006 90);
+    --bg-subtle: oklch(16.5% 0.005 90);
+    --surface: oklch(25% 0.007 88);
+    --surface-muted: oklch(28.5% 0.008 87);
+    --surface-hover: oklch(28.5% 0.008 87);
+    --surface-pressed: oklch(33% 0.009 88);
+    --text: oklch(98.7% 0.002 89);
+    --text-muted: oklch(72% 0.01 88);
+    --text-disabled: oklch(51.7% 0.013 90);
+    --border: oklch(33% 0.009 88);
+    --accent: oklch(72.5% 0.105 39);
+    --accent-hover: oklch(80.5% 0.085 40);
+    --on-accent: oklch(16.5% 0.005 90);
+    --accent-ink: oklch(80.5% 0.085 40);
+    --accent-subtle: oklch(24.5% 0.04 40);
+    --accent-subtle-hover: oklch(32% 0.062 38);
+    --on-accent-subtle: oklch(88.5% 0.055 42);
+    --focus-ring: oklch(98.7% 0.002 89);
+    --status-positive: oklch(80% 0.13 162);
+    --status-info: oklch(78% 0.11 250);
+    --warning: oklch(82% 0.13 75);
+    --danger: oklch(74% 0.15 22);
+    --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
+    --ink-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.5H320' fill='none' stroke='%23858279' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --ink-run: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.25H320' fill='none' stroke='%23f9f9f7' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    /* The same two lines as plain colours, for a field the browser has filled
+       in, where it takes background images away (index.css). */
+    --ink-rule-color: #858279;
+    --ink-run-color: #f9f9f7;
+}

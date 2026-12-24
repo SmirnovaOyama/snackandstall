@@ -1,0 +1,281 @@
+:root {
+    --move-dir: 1;
+}
+
+/* How things move. The rules:
+
+   1. Motion says what changed. Nothing moves to decorate, and nothing loops.
+   2. One action, one motion.
+   3. Ink, not glow. Emphasis is drawn on as a pen stroke.
+   4. Settle, don't bounce. Whatever moves or changes size goes on a critically
+      damped spring (--ease-spring, lib/spring.ts): off quickly, settling
+      slowly, no overshoot. Only a rolling number is allowed its small bounce.
+   5. Reduced motion lands everything on its final frame at once. */
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fade-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+/* Something that has just been put on the page in place (an inline prompt, a
+   notice): it fades in where it stands. Nothing floats up or down. */
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* A stroke being drawn. Paths carry pathLength="1", so one dash of length 1
+   covers any of them, and an offset just past 1 hides it without leaving the
+   round cap's dot behind. */
+@keyframes ink-draw {
+    from {
+        stroke-dashoffset: 1.05;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes busy-turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Steps inside a page (a wizard's next step, the intro's pages, a tab's
+   panel) come in from the side they're moving toward, on a small scale. */
+@keyframes view-push-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(24px * var(--move-dir)));
+    }
+}
+@keyframes view-pop-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(-24px * var(--move-dir)));
+    }
+}
+.view-enter-forward {
+    animation: view-push-in var(--duration-slow) var(--ease-out);
+}
+.view-enter-backward {
+    animation: view-pop-in var(--duration-slow) var(--ease-out);
+}
+
+/* ── ink ─────────────────────────────────────────────────────────────────── */
+
+/* Any stroke that should be drawn on as it appears. */
+.ink-draw path,
+path.ink-draw {
+    stroke-dasharray: 1 2;
+    animation: ink-draw var(--duration-ink) var(--ease-ink) both;
+}
+
+/* Every tick in the app (components/Tick.tsx): beside a chosen option, inside a
+   selected checkbox, in place of Copy once something is copied. The mark fades
+   up, grows from a little under full size, and its stroke is written from the
+   left tip, short leg first, the way a tick is drawn by hand. Turning off, it
+   fades out whole and resets once it can't be seen, so the old tick isn't
+   un-written backwards while the new one is written. */
+.tick-draw {
+    opacity: 0;
+    scale: 0.7;
+    transition:
+        opacity 160ms linear,
+        scale var(--duration-base) var(--ease-out);
+}
+.tick-draw path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.05;
+    transition: stroke-dashoffset 0s linear 180ms;
+}
+.tick-draw[data-on="true"] {
+    opacity: 1;
+    scale: 1;
+}
+.tick-draw[data-on="true"] path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--duration-base) var(--ease-standard) 60ms;
+}
+
+/* A label giving way to another in the same place (SwapLabel): "Copy as
+   table" fades out as "Copied" fades in where it stood, beside the tick being
+   written, and back again when the moment passes. */
+.swap-label > span {
+    transition: opacity 160ms linear;
+}
+.swap-label > span[data-shown="false"] {
+    opacity: 0;
+    pointer-events: none;
+}
+/* SwapLabel fit (and AddCancelLabel): the cell is as wide as the label shown
+   and slides to the next one's width, each label kept on one line. The one on
+   its way in is cut at the cell's edge while it grows into it, rather than
+   spilling over the icon or button beside it. */
+.swap-label-fit {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: clip;
+    transition: width var(--duration-spring) var(--ease-spring);
+}
+.swap-label-fit > span {
+    white-space: nowrap;
+}
+
+.ink-icon.animate-spin {
+    animation:
+        fade-in 1ms linear 300ms both,
+        busy-turn 1.2s linear infinite;
+}
+
+/* An inline prompt or notice, put into the page where it was asked for. */
+.m-appear {
+    animation: appear var(--duration-base) var(--ease-out) both;
+}
+
+/* Collapsibles. grid-template-rows 0fr -> 1fr is the one way to animate to
+   intrinsic height without measuring it in JS or hard-coding a max-height that
+   clips longer content. The child must be the sole grid item and carry
+   `overflow: hidden`, which .disclosure-inner provides. */
+.disclosure {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-spring) var(--ease-spring);
+}
+.disclosure[data-open="true"] {
+    grid-template-rows: 1fr;
+}
+/* No opacity here on purpose: a resting `opacity: 0` revealed only by a
+   parent-state selector left content invisible on any path that missed the
+   selector. A collapsed section is already zero-height. */
+.disclosure-inner {
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* Disclosure chevrons. `rotate-180` compiles to the standalone `rotate`
+   property in Tailwind v4, so that is what has to be transitioned. */
+.chev {
+    transition:
+        rotate var(--duration-spring) var(--ease-spring),
+        transform var(--duration-spring) var(--ease-spring);
+}
+
+.chip-slide {
+    transition:
+        left var(--duration-spring) var(--ease-spring),
+        width var(--duration-spring) var(--ease-spring);
+}
+/* A tab's label in its two weights, one over the other (Tabs.tsx): the
+   semibold fades up on the chosen tab as the underline reaches it. */
+.tab-ink {
+    transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+/* Ambient: hover, focus and selected states ease instead of snapping, across
+   every interactive surface. Paint properties only, never layout, so it can't
+   cause reflow. In the base layer, so a utility on the element (the bottom
+   bar's `transition-none`) or a button class (index.css) wins over it. */
+@layer base {
+    a,
+    button,
+    summary,
+    label,
+    select,
+    [role="button"],
+    [role="tab"],
+    [role="switch"],
+    [role="option"] {
+        transition:
+            background-color var(--duration-quick) var(--ease-standard),
+            border-color var(--duration-quick) var(--ease-standard),
+            color var(--duration-quick) var(--ease-standard),
+            box-shadow var(--duration-quick) var(--ease-standard),
+            opacity var(--duration-quick) var(--ease-standard);
+    }
+}
+
+/* Toggle switches. Both translate and transform, since Tailwind v4's
+   `translate-x-*` compiles to the standalone `translate` property. */
+.switch-track {
+    transition: background-color var(--duration-base) var(--ease-standard);
+}
+.switch-knob {
+    transition:
+        translate var(--duration-spring) var(--ease-spring),
+        transform var(--duration-spring) var(--ease-spring);
+}
+
+/* A round checkbox (History's batch select): the fill eases in on the
+   switch's timing while the tick draws on top of it. */
+.check-dot {
+    transition:
+        background-color var(--duration-base) var(--ease-standard),
+        border-color var(--duration-base) var(--ease-standard);
+}
+
+/* A History row just added or edited: its wash comes up as the tick is
+   written beside its time and goes back down as the tick is rubbed out. */
+.row-wash {
+    transition: background-color var(--duration-slow) var(--ease-standard);
+}
+
+@keyframes rail-tick-in {
+    from {
+        transform: scaleY(0);
+    }
+    to {
+        transform: none;
+    }
+}
+.rail-tick {
+    transform-origin: bottom;
+    animation: rail-tick-in 420ms var(--ease-out) both;
+    transition:
+        height var(--duration-base) var(--ease-standard),
+        background-color var(--duration-base) var(--ease-standard);
+}
+
+.rail-label {
+    animation: none;
+}
+.rail-label {
+    animation: fade-in 320ms var(--ease-standard) both;
+    /* No transition on left or transform: the label follows the reading tick,
+       which is placed fresh each frame when the value glides. Easing it here
+       made it trail behind the tick it names. */
+    transition: color var(--duration-base) var(--ease-standard);
+}
+/* The status flown from the reading's tick goes where the tick goes, in the
+   same frame: the reading moves with its value (a drag, a typed amount, or
+   the intro's glide drawn frame by frame), and a slide of the label's own
+   left it trailing behind, restarted on every frame. Only its colour eases. */
+.rail-label.rail-flag {
+    transition: color var(--duration-base) var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

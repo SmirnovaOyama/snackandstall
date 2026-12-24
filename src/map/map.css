@@ -1,0 +1,16 @@
+.map-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+/* The map runs to the window's edges, so its focus ring is drawn inside them. */
+.map-canvas:focus-visible {
+    outline-offset: -3px;
+}
